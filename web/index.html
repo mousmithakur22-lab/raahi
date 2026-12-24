@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Raahi · Your Campus Companion</title>
+<!-- android-download -->
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#183b34;font:15px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 5%;background:#073e37;color:white;justify-content:space-between}strong{font-size:24px;letter-spacing:-1px}strong i{color:#c3f591}main{max-width:1180px;margin:auto;padding:28px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1.4px;line-height:1.14}h2{letter-spacing:-.6px}small,label{display:block;color:#507268;font-size:13px;font-weight:600}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d4e0d9;border-radius:12px;background:white;padding:11px 14px}button{cursor:pointer;font-weight:600;color:#164b40}button:hover,.on{background:#c3f591;color:#143e32;border-color:transparent}button.primary{background:#006856;color:white;border:none}button.primary:hover{background:#095146}input,select,textarea{width:100%;margin:5px 0 12px}textarea{min-height:88px}nav{margin:20px 0}.grid{display:grid;grid-template-columns:1.24fr 1fr;gap:20px;align-items:start}article,form,.card{border:1px solid #e0e8dd;background:white;padding:22px;border-radius:20px;margin-bottom:14px}form form,article form{border:none;padding:0;margin:10px 0}aside{position:relative;aspect-ratio:1.22;background:#dcebd6;border-radius:20px;overflow:hidden}svg{width:100%;height:100%}aside button{position:absolute;transform:translate(-50%,-50%);padding:7px 10px;max-width:28%;overflow:hidden;font-size:12px;box-shadow:0 4px 12px #16473425}aside .on{background:#074e43;color:white}.tilt svg{transform:perspective(900px) rotateX(17deg)}.tilt button{box-shadow:0 8px #8caf98,0 16px 15px #18503a42}.place{display:block;width:100%;text-align:left;margin:6px 0}.scroll{max-height:540px;overflow:auto}.hero{padding:42px;background:#07483f;color:white;border-radius:26px;overflow:hidden}.hero h1{font-size:clamp(38px,5vw,64px);margin:26px 0}.hero svg{height:220px}.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;background:#dcf6be;color:#15483a;padding:6px 11px;border-radius:20px}hr{border:0;border-bottom:1px solid #e0e8dd;margin:18px 0}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#163c36;color:white;border-radius:14px;padding:12px 20px;z-index:4}#notice:empty{display:none}input[type=checkbox]{width:auto}summary{cursor:pointer}table{width:100%;text-align:left}td{padding:7px;border-bottom:1px solid #eee}
 @media(max-width:760px){main{padding:16px}.grid{display:block}.hero{padding:20px;margin-bottom:15px}.hero svg{display:none}.hero h1{margin:10px 0}nav{gap:5px}nav button{font-size:13px;padding:9px}.scroll{max-height:none}aside button{font-size:10px;padding:6px}article,form{padding:16px}}
@@ -97,6 +98,9 @@ li{margin-bottom:10px}#answer{white-space:pre-line}
 .choice small{margin-top:3px;line-height:1.4}
 .choice b{font-size:17px}
 .choice span{flex:1}
+.apkLink{display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;color:white;background:var(--pine);font-weight:600;text-decoration:none;border-radius:12px;padding:13px}
+.apkLink:hover{background:#073e37}
+.apkLink+small{text-align:center;margin-top:6px}
 .access .back{margin:0 0 12px;padding-left:0}
 .access .demo{background:#edf7e7;width:100%;padding:12px}
 @media(max-width:760px){.access .choice{padding:12px;gap:10px}.hero .tag{display:none}.hero h1{margin-top:0}}
@@ -183,6 +187,13 @@ const campusArt=`<svg viewBox="0 0 540 285" aria-hidden="true">
 let role='',campuses=[]
 const roles={visitor:'Visitor',student:'College student',exam:'Exam candidate',admin:'Admin'}
 function chooseRole(value){role=value;reg=false;login()}
+if(!window.androidBack)window.androidBack=()=>{
+ if($('popup').open){$('popup').close();return true}
+ if(!data&&role){chooseRole(reg?'admin':'');return true}
+ if(data&&page!=='Explore'){go('Explore');return true}
+ if(data&&data.guest){send('logout');return true}
+ return false
+}
 function filterCampuses(){
  const select=$('college')
  if(!select)return
@@ -206,6 +217,9 @@ function login(){
   ${choice('student','Sign in for your classes and exam seat','M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v9')}
   ${choice('exam','Find the room on your admit card','M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5')}
   <hr><button onclick="chooseRole('admin')">Admin sign in</button>`
+  if(document.querySelector('meta[name=raahi-apk]')&&!/; wv\)/.test(navigator.userAgent)){
+   panel.insertAdjacentHTML('beforeend',`<hr><a class=apkLink href="/Raahi.apk" download="Raahi.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Android app</a><small>APK · Android 8 or later · Internet required</small>`)
+  }
   return
  }
  const guest=['visitor','exam'].includes(role)

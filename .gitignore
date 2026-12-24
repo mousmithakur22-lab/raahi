@@ -39,4 +39,6 @@ google-services.json
 .idea/
 .vscode/
 *.apk
+!web/android/Raahi.apk
+*.dpapi
 *.aab

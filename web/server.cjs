@@ -26,6 +26,8 @@ const service=require('./service.js')({src,buildings,campus,get,save,id,hash,
 const port=Number(hosted?process.env.PORT||10000:process.env.RAAHI_PORT||5180)
 const allowedHosts=hosted?[process.env.RENDER_EXTERNAL_HOSTNAME].filter(Boolean):['localhost:'+port,'127.0.0.1:'+port]
 const requests=new Map()
+const apkPath=__dirname+'/android/Raahi.apk'
+const apkSize=fs.existsSync(apkPath)?fs.statSync(apkPath).size:0
 if(hosted)setInterval(()=>requests.clear(),60000).unref()
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
@@ -35,13 +37,23 @@ const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Robots-Tag','noindex, nofollow')
  if(req.url==='/healthz'&&req.method==='GET')return res.end('ok')
  if(!allowedHosts.includes(req.headers.host)){res.writeHead(403);return res.end()}
+ if(apkSize&&req.url==='/Raahi.apk'&&['GET','HEAD'].includes(req.method)){
+  res.writeHead(200,{
+   'Content-Type':'application/vnd.android.package-archive',
+   'Content-Disposition':'attachment; filename="Raahi.apk"',
+   'Content-Length':apkSize
+  })
+  if(req.method==='HEAD')return res.end()
+  return fs.createReadStream(apkPath).on('error',()=>res.destroy()).pipe(res)
+ }
  if(req.method==='GET'&&staticFiles.has(req.url)){
   res.setHeader('Content-Type','text/javascript; charset=utf-8')
   return fs.createReadStream(__dirname+'/'+staticFiles.get(req.url)).on('error',()=>{res.statusCode=404;res.end()}).pipe(res)
  }
  if(req.url==='/'&&req.method==='GET'){
   res.setHeader('Content-Type','text/html; charset=utf-8')
-  const html=fs.readFileSync(__dirname+'/index.html','utf8')
+  const html=fs.readFileSync(__dirname+'/index.html','utf8').replace('<!-- android-download -->',
+   hosted&&apkSize?'<meta name="raahi-apk" content="/Raahi.apk">':'')
   return res.end(hosted?html.replace('</header>','</header><div style="padding:8px 16px;text-align:center;background:#fff2cc;color:#584214;font-size:14px">Public preview · Use fictional data only. Saved changes may reset.</div>').replace('Shared local demo','Shared online demo'):html)
  }
  res.setHeader('Content-Type','application/json')

@@ -18,6 +18,12 @@ Under Exams enter unique rolls separated by commas or newlines, select rooms, al
 - After registering, generate a recovery code under Account and store it privately. Forgot password accepts it once. A college administrator can also reset student access under Manage. Keep a copy of the administrator recovery code. The demo accounts have fixed passwords.
 
 
+## Online Android client
+
+Download the signed [Raahi APK](https://raahi-campus.onrender.com/Raahi.apk) on Android 8 or later. It opens the hosted Raahi preview over HTTPS and needs internet access. The online preview uses temporary storage.
+
+To update the Android wrapper, increment the version in `web/android/hosted/AndroidManifest.xml` and run `web/android/build.ps1 -Hosted` on the original Windows signing profile. Keep `.gradle/raahi-release.p12` and its Windows-protected `.gradle/raahi-release.dpapi` out of Git. Back up the signing key and recovery information securely. The build verifies the APK before copying it to `web/android/Raahi.apk`. Deploy that file with the same server. Web-only changes do not require an APK update.
+
 ## Local Android client
 
 Run Start-Raahi.cmd first, then connect one authorized Android test phone and double-click Run-Raahi-USB.cmd to install and open the local client. The separate native Firebase debug APK under app/build/outputs/apk/debug uses its original backend.
