@@ -17,6 +17,9 @@ function check(ok,msg){if(!ok)throw Error(msg)}
 function hash(password,salt=id()){return salt+':'+crypto.scryptSync(password,salt,32).toString('hex')}
 const campus=require('./campus.cjs')
 const staticFiles=new Map(Object.entries({
+ '/install.js':'install.js','/sw.js':'sw.js','/manifest.webmanifest':'manifest.webmanifest',
+ '/raahi-192.png':'../app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+ '/raahi-1024.jpg':'../app/src/main/res/drawable/img_raahi_icon_1797933736345.jpg',
  '/app.js':'app.js','/navigation.js':'navigation.js','/jsQR.js':'node_modules/jsqr/dist/jsQR.js',
  '/qr.js':'node_modules/qrcode-generator/qrcode.js','/three.js':'node_modules/three/build/three.module.min.js'
 }))
@@ -46,14 +49,23 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='HEAD')return res.end()
   return fs.createReadStream(apkPath).on('error',()=>res.destroy()).pipe(res)
  }
- if(req.method==='GET'&&staticFiles.has(req.url)){
-  res.setHeader('Content-Type','text/javascript; charset=utf-8')
-  return fs.createReadStream(__dirname+'/'+staticFiles.get(req.url)).on('error',()=>{res.statusCode=404;res.end()}).pipe(res)
+ if(['GET','HEAD'].includes(req.method)&&staticFiles.has(req.url)){
+  const file=staticFiles.get(req.url)
+  const types={png:'image/png',jpg:'image/jpeg',webmanifest:'application/manifest+json'}
+  res.setHeader('Content-Type',types[file.split('.').pop()]||'text/javascript; charset=utf-8')
+  return fs.createReadStream(__dirname+'/'+file).on('error',()=>{res.statusCode=404;res.end()}).pipe(res)
  }
  if(req.url==='/'&&req.method==='GET'){
   res.setHeader('Content-Type','text/html; charset=utf-8')
-  const html=fs.readFileSync(__dirname+'/index.html','utf8').replace('<!-- android-download -->',
-   hosted&&apkSize?'<meta name="raahi-apk" content="/Raahi.apk">':'')
+  const html=fs.readFileSync(__dirname+'/index.html','utf8').replace('<!-- web-install -->',`
+   <link rel="manifest" href="/manifest.webmanifest">
+   <link rel="apple-touch-icon" href="/raahi-192.png">
+   <link rel="icon" href="/raahi-192.png">
+   <meta name="theme-color" content="#075646">
+   <meta name="apple-mobile-web-app-capable" content="yes">
+   <meta name="apple-mobile-web-app-title" content="Raahi">
+   ${hosted&&apkSize?'<meta name="raahi-apk" content="/Raahi.apk">':''}
+   <script defer src="/install.js"></script>`)
   return res.end(hosted?html.replace('</header>','</header><div style="padding:8px 16px;text-align:center;background:#fff2cc;color:#584214;font-size:14px">Public preview · Use fictional data only. Saved changes may reset.</div>').replace('Shared local demo','Shared online demo'):html)
  }
  res.setHeader('Content-Type','application/json')

@@ -18,6 +18,12 @@ Under Exams enter unique rolls separated by commas or newlines, select rooms, al
 - After registering, generate a recovery code under Account and store it privately. Forgot password accepts it once. A college administrator can also reset student access under Manage. Keep a copy of the administrator recovery code. The demo accounts have fixed passwords.
 
 
+## Install on a laptop or phone
+
+Visit [Raahi](https://raahi-campus.onrender.com/) in a regular browser window. Use the download icon at the top right and select **Install on this device** if offered. Otherwise follow the on-screen instructions. On iPhone or iPad, use Safari's Share menu and choose **Add to Home Screen**. On Android, the same menu in Raahi also offers a signed APK.
+
+The web app opens in its own window. Campus data requires internet access. The service worker shows a retry page when offline and does not cache personal data. Run `node web/tests/install.cjs` from the project root for local checks, or append `--live` to check the deployed build and downloaded APK.
+
 ## Online Android client
 
 Download the signed [Raahi APK](https://raahi-campus.onrender.com/Raahi.apk) on Android 8 or later. It opens the hosted Raahi preview over HTTPS and needs internet access. The online preview uses temporary storage.

@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Raahi Campus Guide",
+  "short_name": "Raahi",
+  "description": "Find campus buildings, plan walks and check exam seats.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f8f5",
+  "theme_color": "#075646",
+  "icons": [
+    {"src":"/raahi-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/raahi-1024.jpg","sizes":"1024x1024","type":"image/jpeg"}
+  ]
+}
