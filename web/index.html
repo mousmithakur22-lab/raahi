@@ -98,9 +98,12 @@ li{margin-bottom:10px}#answer{white-space:pre-line}
 .choice small{margin-top:3px;line-height:1.4}
 .choice b{font-size:17px}
 .choice span{flex:1}
-.apkLink{display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;color:white;background:var(--pine);font-weight:600;text-decoration:none;border-radius:12px;padding:13px}
-.apkLink:hover{background:#073e37}
-.apkLink+small{text-align:center;margin-top:6px}
+.downloadTools{display:flex;align-items:center;gap:10px}
+.apkLink{display:grid;place-items:center;width:44px;height:44px;color:var(--pine);border-radius:50%;background:radial-gradient(circle,#e7f5eb 16px,transparent 17px)}
+.apkLink svg{width:18px;height:18px}
+.apkLink:hover,.apkLink:active{background:#d8f1df}
+.apkLink:focus-visible{outline:2px solid var(--pine);outline-offset:1px}
+@media(max-width:379px){.downloadTools span{display:none}}
 .access .back{margin:0 0 12px;padding-left:0}
 .access .demo{background:#edf7e7;width:100%;padding:12px}
 @media(max-width:760px){.access .choice{padding:12px;gap:10px}.hero .tag{display:none}.hero h1{margin-top:0}}
@@ -209,6 +212,13 @@ function identity(){
 }
 function login(){
  $('account').textContent='Your Campus Companion'
+ const apk=document.querySelector('meta[name=raahi-apk]')
+ if(apk&&!/; wv\)/.test(navigator.userAgent)){
+  $('account').innerHTML=`<div class=downloadTools><span>Your Campus Companion</span>
+   <a class=apkLink href="${esc(apk.content)}" download="Raahi.apk" aria-label="Download Android app" title="Download Android app (APK, Android 8+, internet required)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+   </a></div>`
+ }
  $('root').innerHTML=`<div class="grid auth"><div class=hero><span class=tag>CAMPUS GUIDE</span><h1>Find your way<br><span>around campus.</span></h1><p>Explore buildings, find a classroom and check your exam seat.</p>${campusArt}</div><div class=access></div></div>`
  const panel=document.querySelector('.access')
  if(!role){
@@ -217,9 +227,6 @@ function login(){
   ${choice('student','Sign in for your classes and exam seat','M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v9')}
   ${choice('exam','Find the room on your admit card','M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5')}
   <hr><button onclick="chooseRole('admin')">Admin sign in</button>`
-  if(document.querySelector('meta[name=raahi-apk]')&&!/; wv\)/.test(navigator.userAgent)){
-   panel.insertAdjacentHTML('beforeend',`<hr><a class=apkLink href="/Raahi.apk" download="Raahi.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Android app</a><small>APK · Android 8 or later · Internet required</small>`)
-  }
   return
  }
  const guest=['visitor','exam'].includes(role)
