@@ -1,0 +1,6 @@
+{
+  "name": "Raahi",
+  "description": "Smart Campus Navigation & Assistance System with multi-college isolation, interactive 2D/3D maps, pathfinding, exam seating, and grounded AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

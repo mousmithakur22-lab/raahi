@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Raahi</string>
+    <string name="app_tagline">Your Campus Companion</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_maps">Maps</string>
+    <string name="nav_exams">Exams</string>
+    <string name="nav_admin">Admin</string>
+    <string name="nav_assistant">Raahi AI</string>
+    <string name="qr_scan_sim">QR Check-in</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+</resources>

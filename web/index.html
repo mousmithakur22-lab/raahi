@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Raahi · Your Campus Companion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#183b34;font:15px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 5%;background:#073e37;color:white;justify-content:space-between}strong{font-size:24px;letter-spacing:-1px}strong i{color:#c3f591}main{max-width:1180px;margin:auto;padding:28px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1.4px;line-height:1.14}h2{letter-spacing:-.6px}small,label{display:block;color:#507268;font-size:13px;font-weight:600}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d4e0d9;border-radius:12px;background:white;padding:11px 14px}button{cursor:pointer;font-weight:600;color:#164b40}button:hover,.on{background:#c3f591;color:#143e32;border-color:transparent}button.primary{background:#006856;color:white;border:none}button.primary:hover{background:#095146}input,select,textarea{width:100%;margin:5px 0 12px}textarea{min-height:88px}nav{margin:20px 0}.grid{display:grid;grid-template-columns:1.24fr 1fr;gap:20px;align-items:start}article,form,.card{border:1px solid #e0e8dd;background:white;padding:22px;border-radius:20px;margin-bottom:14px}form form,article form{border:none;padding:0;margin:10px 0}aside{position:relative;aspect-ratio:1.22;background:#dcebd6;border-radius:20px;overflow:hidden}svg{width:100%;height:100%}aside button{position:absolute;transform:translate(-50%,-50%);padding:7px 10px;max-width:28%;overflow:hidden;font-size:12px;box-shadow:0 4px 12px #16473425}aside .on{background:#074e43;color:white}.tilt svg{transform:perspective(900px) rotateX(17deg)}.tilt button{box-shadow:0 8px #8caf98,0 16px 15px #18503a42}.place{display:block;width:100%;text-align:left;margin:6px 0}.scroll{max-height:540px;overflow:auto}.hero{padding:42px;background:#07483f;color:white;border-radius:26px;overflow:hidden}.hero h1{font-size:clamp(38px,5vw,64px);margin:26px 0}.hero svg{height:220px}.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;background:#dcf6be;color:#15483a;padding:6px 11px;border-radius:20px}hr{border:0;border-bottom:1px solid #e0e8dd;margin:18px 0}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#163c36;color:white;border-radius:14px;padding:12px 20px;z-index:4}#notice:empty{display:none}input[type=checkbox]{width:auto}summary{cursor:pointer}table{width:100%;text-align:left}td{padding:7px;border-bottom:1px solid #eee}
+@media(max-width:760px){main{padding:16px}.grid{display:block}.hero{padding:20px;margin-bottom:15px}.hero svg{display:none}.hero h1{margin:10px 0}nav{gap:5px}nav button{font-size:13px;padding:9px}.scroll{max-height:none}aside button{font-size:10px;padding:6px}article,form{padding:16px}}
+/* Shared controls and campus dashboard */
+:root{--pine:#075646;--ink:#102f2b;--lime:#d2f589;--line:#dce7e1}
+body{background:#f4f8f5;color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
+header{background:white;color:var(--pine);padding:15px max(5%,calc((100% - 1124px)/2));border-bottom:1px solid var(--line)}
+header strong{display:flex;align-items:center;gap:10px;font-size:26px}
+header svg{width:36px;height:36px}
+#account{font-weight:600;color:#48655f;font-size:14px}
+main{padding-top:36px}
+main>small{letter-spacing:1.5px;font-size:11px;margin-bottom:9px}
+button,input,select,textarea{transition:background .16s,border-color .16s,box-shadow .16s;border-radius:11px}
+button:hover{background:#e6f4e9;border-color:#bad9c7}
+button.primary,nav .on{background:var(--pine);color:white;box-shadow:0 4px 10px #0a604019}
+button.primary:hover{background:#083e34}
+:focus-visible{outline:3px solid #109a7b55;outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:#238b73}
+input,select,textarea{font-weight:400;font-size:15px;color:var(--ink);margin:6px 0 16px}
+label{color:#324e48}
+input[type=checkbox]{accent-color:var(--pine)}
+article,form,aside{box-shadow:0 6px 24px #123c3109;border:1px solid var(--line)}
+article form{box-shadow:none}
+.grid>*{min-width:0;overflow-wrap:anywhere}
+nav{gap:6px;border-bottom:1px solid var(--line);padding-bottom:14px}
+nav button{background:transparent;border-color:transparent;padding:10px 18px}
+nav button:last-child{margin-left:auto}
+aside+small{margin:12px 4px}
+aside button{border-radius:22px}
+aside .on{outline:3px solid white}
+.place{padding:14px 36px 14px 16px;position:relative;margin:9px 0}
+.place:after{content:'\203a';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:22px}
+.place small{font-weight:400;margin-top:3px}
+.card{background:#f5faf6;border-left:4px solid #58a88d}
+.scroll{scrollbar-width:thin;scrollbar-color:#bfd2c9 transparent;padding:3px}
+#notice{width:max-content;max-width:92vw}
+/* Sign in and registration */
+.auth{max-width:1060px;margin:0 auto 24px;grid-template-columns:1.04fr 1fr;gap:0;align-items:stretch;background:white;border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 16px 50px #153a3010}
+.hero{position:relative;border-radius:0;background:radial-gradient(ellipse at 78% 90%,#388d76,transparent 60%),linear-gradient(140deg,#063d35,#096351);padding:clamp(26px,4vw,54px);padding-bottom:290px}
+.hero h1{font-size:clamp(38px,4.4vw,59px);line-height:1.08;letter-spacing:-.045em;margin:26px 0 18px}
+.hero h1 span{color:var(--lime)}
+.hero p{max-width:340px;color:#dcf1e9;font-size:17px;line-height:1.6}
+.hero .tag{background:#ffffff12;border:1px solid #ffffff35;color:#dcf6be;font-size:10px;letter-spacing:2px;padding:7px 14px}
+.hero svg{position:absolute;bottom:-1px;left:0;width:100%;height:auto}
+.access{padding:32px clamp(24px,4vw,52px);align-self:center}
+.access form{padding:0;margin:0;border:0;box-shadow:none}
+.access h2{font-size:30px;letter-spacing:-1px;margin-bottom:18px}
+.access .primary{width:100%;padding:13px}
+.access>button{display:block;margin:10px auto 0;border:none;font-size:14px;color:var(--pine);padding:7px}
+.access h3{font-size:16px;margin-bottom:2px}
+.access p{font-size:13px;color:#52716a}
+.access .row button{flex:1;font-size:14px;padding:11px 4px;background:#f3f9f5}
+.access .row button:hover{background:#d8f3e3}
+.access p:last-child{margin:12px 0 0}
+.access small{font-weight:400;font-size:12px}
+@media(max-width:760px){
+ header{padding:10px 16px}header strong{font-size:21px}header svg{width:30px;height:30px}#account{font-size:12px}
+ main{padding:16px 12px}.auth{border-radius:20px}.hero{padding:22px;margin:0}
+ .hero h1{font-size:34px;margin:12px 0 8px}.hero p{font-size:14px;margin:0}
+ .access{padding:20px}.access h2{font-size:24px;margin-bottom:12px}
+ input,textarea,select{font-size:16px;margin-bottom:12px}
+ nav{gap:2px;margin:14px 0}nav button{padding:9px 7px}nav button:last-child{margin-left:0}
+ .scroll{max-height:none}aside+small{margin-bottom:16px}
+}
+dialog{background:white;color:var(--ink);border:0;border-radius:20px;padding:22px;width:min(92vw,540px);max-height:90vh;overflow:auto}
+dialog::backdrop{background:#062b25a6}dialog form{border:0;padding:0;box-shadow:none}
+dialog img,dialog video,.plan{display:block;max-width:100%;margin:12px auto}
+dialog svg{display:block;width:220px;max-width:100%;margin:auto}
+#map3d{position:relative;overflow:hidden;border-radius:18px;background:#daebdf}
+#map3d canvas{display:block;touch-action:none;width:100%}
+#map3d button{position:absolute;transform:translate(-50%,-50%);font-size:12px;padding:6px}
+.toolbox{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.toolbox button{font-size:14px;padding:9px 12px}
+details{margin:10px 0}summary{font-weight:600;padding:8px 0}
+li{margin-bottom:10px}#answer{white-space:pre-line}
+#popupError{color:#962d27}#account{overflow-wrap:anywhere}
+.preview{background:#eff7f1;border:1px solid #d5e8da;border-radius:17px;padding:16px;margin-bottom:22px}
+.access .preview .row button{background:white;min-height:44px}
+.access .preview .row button:first-child{background:var(--pine);color:white}
+.access .preview .row button:hover{box-shadow:0 0 0 2px #77b994}
+.password-field{position:relative;display:block}
+.password-field input{padding-right:70px}
+.password-field button{position:absolute;right:5px;top:5px;background:transparent;border:none;padding:8px;color:var(--pine);font-size:13px}
+@media(max-width:760px){
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ nav button{white-space:nowrap;min-height:42px;padding:6px 2px}
+ select{max-width:100%}
+ .preview{padding:12px;margin-bottom:16px}
+ .access .preview .row{gap:6px}
+ .access .preview .row button{font-size:13px}
+}
+.access .choice{display:flex;align-items:center;text-align:left;width:100%;gap:14px;border:1px solid #ccded6;margin:12px 0;padding:16px;background:#f9fcf9}
+.choice:hover{border-color:var(--pine);background:#eef8ec}
+.choice svg{width:44px;height:44px;background:#dff3df;border-radius:14px;padding:10px;flex:none}
+.choice small{margin-top:3px;line-height:1.4}
+.choice b{font-size:17px}
+.choice span{flex:1}
+.access .back{margin:0 0 12px;padding-left:0}
+.access .demo{background:#edf7e7;width:100%;padding:12px}
+@media(max-width:760px){.access .choice{padding:12px;gap:10px}.hero .tag{display:none}.hero h1{margin-top:0}}
+dialog:has(#mapForm){width:min(94vw,920px)}
+.mapSheet{position:relative;aspect-ratio:auto;border-radius:14px;overflow:hidden}
+.mapSheet img{width:100%;height:auto;display:block;margin:0;max-height:none}
+#mapPreview{cursor:crosshair}
+#newPin[hidden]{display:none}
+#newPin label{flex:1;min-width:120px}
+.pin{position:absolute;transform:translate(-50%,-50%);color:white;background:var(--pine);border:2px solid white;border-radius:18px;font-size:12px;font-weight:700;padding:4px 8px;pointer-events:none}
+.pin.active{background:#ad431c;z-index:1}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<header><strong><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#075646"/><path d="M20 33Q9 21 9 15a11 11 0 1 1 22 0q0 6-11 18" fill="#d2f589"/><circle cx="20" cy="15" r="5" fill="#075646"/></svg> Raahi</strong><div id=account>Your Campus Companion</div></header>
+<main id=root></main><div id=notice role=status></div>
+<dialog id=popup></dialog><script src="/navigation.js"></script><script defer src="/app.js"></script><script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let data,page='Explore',selected,reg=false,timer
+function tell(s){$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4500)}
+async function send(action,values={}){
+ try{
+ const result=window.offlineRequest?await window.offlineRequest({action,...values}):await (await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...values})})).json()
+ if(result?.error){
+  if($('popup').open)$('popupError').textContent=result.error
+  else tell(result.error)
+  return
+ }
+ $('popup').close()
+ if(action==='recover'){reg=false;login();tell('Password reset. Sign in again.');return}
+ if(action==='directory'){campuses=result;filterCampuses();return}
+ if(action==='logout')role=''
+ data=result
+ if(!data||['register','login','visit'].includes(action)){
+  selected=null;origin=destination=undefined;page=data?.guest==='exam'?'Find exam room':'Explore';reg=false
+  window.scrollTo(0,0)
+ }
+ render()
+ if(data?.recoveryKey)modal('Save this one-time recovery code',`<p>Store it privately. Creating another code replaces it.</p><input readonly value="${data.recoveryKey}" onclick="this.select()">`)
+ else if(!['read','login','logout','register','visit'].includes(action))tell('Changes saved')
+ }catch(err){tell(window.offlineRequest?'Could not load the on-device data. Retry or check phone storage.':'Could not load Raahi. Check the local server.');console.error(err)}
+}
+const input=(key,title,type='text',value='')=>`<label>${title}<input required name="${key}" type="${type}" value="${esc(value)}"></label>`
+const submit=title=>`<button class=primary>${title}</button>`
+const form=(action,body,title)=>`<form data-action="${action}">${body}${submit(title)}</form>`
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,v=new FormData(f),obj=Object.fromEntries(v)
+ if(f.dataset.action==='exam')obj.rooms=v.getAll('rooms')
+ send(f.dataset.action,obj)
+})
+document.addEventListener('change',async e=>{
+ if(e.target.type==='file'&&e.target.files.length&&e.target.form?.querySelector('textarea'))e.target.form.querySelector('textarea').value=await e.target.files[0].text()
+})
+const drawing=`<svg viewBox="0 0 1000 900" preserveAspectRatio="none" aria-hidden="true">
+<defs><pattern id="trees" width="140" height="135" patternUnits="userSpaceOnUse"><circle cx="32" cy="42" r="15" fill="#7bb891" opacity=".4"/><circle cx="54" cy="30" r="10" fill="#79b78c" opacity=".45"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#trees)"/><path d="M0 715H1000 M520 0V900 M0 385H1000 M180 900V550H810V900 M320 550V230H720V550" stroke="#fffdf3" stroke-width="36" fill="none"/>
+<g fill="#9bc8b4" stroke="#669c88" stroke-width="5"><rect x="240" y="335" width="155" height="116" rx="18"/><rect x="640" y="325" width="166" height="115" rx="18"/><rect x="440" y="188" width="160" height="96" rx="18"/><rect x="450" y="516" width="142" height="102" rx="18"/><rect x="737" y="627" width="150" height="110" rx="18"/></g>
+<circle cx="520" cy="715" r="58" fill="#fffdf3"/><circle cx="520" cy="715" r="36" fill="#79c6d3"/></svg>`
+const campusArt=`<svg viewBox="0 0 540 285" aria-hidden="true">
+<defs>
+ <pattern id="glass" width="24" height="30" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="13" height="21" rx="2" fill="#28766b"/></pattern>
+ <g id="tree"><path stroke="#093f38" stroke-width="6" d="M0 0V-85"/><ellipse cy="-71" rx="22" ry="48" fill="#84c68d"/><path d="M0-25v-62m0 45-12-18m12-1 11-15" fill="none" stroke="#286c56" stroke-width="3"/></g>
+</defs>
+<circle cx="399" cy="105" r="76" fill="#ffe097"/>
+<path d="M0 128 Q80 65 180 132T380 122 Q460 62 540 112V285H0" fill="#519a7e"/>
+<path d="M0 154Q90 99 209 166T540 115V285H0" fill="#86bd8b"/>
+<path d="M0 196H540V285H0" fill="#b5de91"/>
+<path d="M258 190 120 285H427L286 190" fill="#f9e5be"/>
+<path d="M86 117H454V205H86" fill="#eab879"/><path d="M96 120H444V181H96" fill="url(#glass)"/>
+<path d="M79 112H461" stroke="#fff0cf" stroke-width="10"/>
+<path d="M194 97H346V205H194" fill="#ffedc9"/>
+<path d="M183 97 270 51 357 97Z" fill="#ffc684" stroke="#fff2cd" stroke-width="7"/>
+<circle cx="270" cy="81" r="10" fill="#216556"/>
+<path d="M205 108H335V205H205" fill="#35776a"/>
+<path d="M249 205V155a21 21 0 0 1 42 0v50" fill="#0a473e"/>
+<path d="M213 107V205M240 107V205M300 107V205M327 107V205" stroke="#fff0cf" stroke-width="13"/>
+<path d="M182 205H358M173 214H367" stroke="#e7b373" stroke-width="8"/>
+<use href="#tree" x="66" y="226"/><use href="#tree" x="465" y="219"/><use href="#tree" x="501" y="235"/>
+<path d="M0 211Q74 180 179 261L220 285H0M540 221Q457 198 340 285H540" fill="#1d795d"/>
+<path d="M0 246Q85 215 148 285H0M540 256Q476 226 399 285H540" fill="#0b5045"/>
+<path d="M52 267Q195 263 171 219T152 139" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 9" stroke-linecap="round"/>
+<circle cx="52" cy="267" r="7" fill="#d2f589" stroke="white" stroke-width="3"/>
+<path d="M152 139Q124 108 124 92a28 28 0 1 1 56 0q0 16-28 47" fill="#ff7955" stroke="#fff" stroke-width="4"/><circle cx="152" cy="92" r="10" fill="white"/>
+</svg>`
+let role='',campuses=[]
+const roles={visitor:'Visitor',student:'College student',exam:'Exam candidate',admin:'Admin'}
+function chooseRole(value){role=value;reg=false;login()}
+function filterCampuses(){
+ const select=$('college')
+ if(!select)return
+ const query=$('lookup').value.trim().toLowerCase()
+ const list=campuses.filter(c=>c.name.toLowerCase().includes(query))
+ select.innerHTML=(list.length===1?'':'<option value="">'+(list.length?'Choose your college':'No college found')+'</option>')+list.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')
+}
+function choice(key,desc,path){
+ return `<button class=choice aria-label="${roles[key]}" onclick="chooseRole('${key}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span><b>${roles[key]}</b><small>${desc}</small></span>→</button>`
+}
+function identity(){
+ return role==='admin'?'<input type=hidden name=user value=admin>':input('user','Student roll number')
+}
+function login(){
+ $('account').textContent='Your Campus Companion'
+ $('root').innerHTML=`<div class="grid auth"><div class=hero><span class=tag>CAMPUS GUIDE</span><h1>Find your way<br><span>around campus.</span></h1><p>Explore buildings, find a classroom and check your exam seat.</p>${campusArt}</div><div class=access></div></div>`
+ const panel=document.querySelector('.access')
+ if(!role){
+  panel.innerHTML=`<h2>How can we help?</h2>
+  ${choice('visitor','Explore the campus and get directions','M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16')}
+  ${choice('student','Sign in for your classes and exam seat','M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v9')}
+  ${choice('exam','Find the room on your admit card','M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5')}
+  <hr><button onclick="chooseRole('admin')">Admin sign in</button>`
+  return
+ }
+ const guest=['visitor','exam'].includes(role)
+ const college=reg?input('name','College name'):`<label id=searchLabel>Search by college name<input type=search id=lookup oninput="filterCampuses()" placeholder="Type a name to filter"></label><label>College name<select id=college name=code required></select></label>`
+ const fields=guest?`<input type=hidden name=role value="${role}">`:
+  (reg?'':identity())+`<label for=pass>${reg?'Admin password · 10+ characters':'Password'}</label>
+  <div class=password-field><input id=pass required name=password type=password autocomplete="${reg?'new':'current'}-password"><button type=button aria-controls=pass onclick="togglePassword(this)">Show</button></div>`
+ panel.innerHTML=`<button class=back onclick="chooseRole('')">← Change role</button>
+ ${form(guest?'visit':reg?'register':'login',`<h2>${reg?'Register a college':roles[role]}</h2>${guest?'<p>No account needed.</p>':''}${college+fields}`,guest?(role==='exam'?'Find exam room':'Explore campus'):reg?'Create college':'Sign in')}
+ ${!guest&&!reg?`<button onclick="recover()">Forgot password?</button><button class=demo onclick="demo(${role==='admin'})">${role==='admin'?'Admin':'Student'} demo ↗</button><small>Shared local demo · Use fictional data only.</small>`:''}
+ ${role==='admin'?`<button onclick="reg=!reg;login()">${reg?'Back to sign in':'Register a college'}</button>`:''}`
+ if(!reg)send('directory')
+}
+function togglePassword(button){
+ const field=$('pass')
+ field.type=field.type==='password'?'text':'password'
+ button.textContent=field.type==='password'?'Show':'Hide'
+}
+function demo(admin){send('login',{code:'IITD-DEMO',user:admin?'admin':'230101',password:admin?'CampusDemo!':'StudentDemo!'})}
+const building=id=>data.buildings.find(b=>b.id===id),room=id=>data.rooms.find(r=>r.id===id)
+function go(next){page=next;render();window.scrollTo(0,0)}
+function render(){
+ disposeScene()
+ if(!data)return login()
+ const tabs=data.guest?[...(data.guest==='exam'?['Find exam room']:[]),'Explore','Directions']:['Explore','Directions','Exams','Ask Raahi',...(data.admin?['Manage']:[]),'Account']
+ if(!tabs.includes(page))page=tabs[0]
+ $('account').innerHTML=`${esc(roles[data.guest]||data.user)} &nbsp; <button onclick="send('logout')">${data.guest?'Change role':'Sign out'}</button>`
+ $('root').innerHTML=`<small>${roles[data.guest]||(data.admin?'ADMIN':'STUDENT')}</small><h1>${esc(data.name)}</h1>
+ <nav>${tabs.map(t=>`<button class="${page===t?'on':''}" onclick="go('${t}')">${t}</button>`).join('')}<button onclick="send('read')">↻ Refresh</button></nav><div id=body></div>`
+ if(page==='Find exam room'){
+  $('body').innerHTML='<article><h2>Find your exam room</h2><p>Enter the building or room number printed on your admit card. Confirm the venue with your exam centre.</p><label>Building or room<input type=search oninput="results(this.value)" placeholder="Room number or building name"></label><div id=results></div></article>'
+ }
+ else if(page==='Explore')explore()
+ else if(page==='Exams')exams()
+ else if(page==='Manage'){manage();tools()}
+ else if(page==='Directions')directions()
+ else if(page==='Account')accountPage()
+ else assistant()
+}
+function explore(){
+ disposeScene();selected=building(selected)?.id||data.buildings[0]?.id
+ if(!selected&&!data.campusMap){
+  $('body').innerHTML=data.admin?`<article><span class=tag>CAMPUS SETUP</span><h2>Welcome to ${esc(data.name)}</h2>
+  <p>Next time, choose Admin sign in and select your college name.</p>
+  <ol><li>Add your first building and place it on the map.</li><li>Add rooms individually or upload a CSV.</li><li>Connect rooms with walking paths and create student accounts.</li></ol>
+  <div class=toolbox><button class=primary onclick="go('Manage');document.querySelector('[data-action=building]').scrollIntoView()">Add first building</button><button onclick="mapEditor()">Upload campus map</button><button onclick="go('Account')">Save recovery code</button></div></article>`:
+  '<article><h2>Your campus map is being prepared</h2><p>Check with your college administrator for building and room details.</p></article>'
+  return
+ }
+ $('body').innerHTML=`<div class=grid><div><aside class="${data.campusMap?'mapSheet':''}">${data.campusMap?`<img alt="Campus map" src="${data.campusMap}">`:data.code==='IITD-DEMO'?drawing:''}${data.buildings.map(b=>`<button title="${esc(b.name)}" class="${selected===b.id?'on':''}" style="left:${b.mapX/10}%;top:${b.mapY/10}%" onclick="selected='${b.id}';explore()">${esc(b.shortCode)}</button>`).join('')}</aside><small>${data.campusMap?'Campus map':'Campus schematic'} · ${data.buildings.length} buildings · ${data.rooms.length} locations</small></div>
+ <article><input type=search oninput="results(this.value)" placeholder="Search buildings and rooms…" aria-label="Search campus"><div class=scroll id=results></div></article></div>`
+ if(selected)results('')
+ else $('results').textContent='No buildings pinned yet.'
+ enhanceMap()
+}
+function results(query,ask=false){
+ if(page==='Find exam room'&&!query.trim()){$('results').innerHTML='';return}
+ const words=query.toLowerCase().split(/[^\p{L}\d-]+/u).filter(w=>w&&(!ask||!['is','the','where','find','room','in','me','show','hai','kahan'].includes(w)))
+ const matches=s=>words.every(w=>s.toLowerCase().includes(w))
+ if(ask&&!words.length){$('results').innerHTML='';return}
+ $('results').innerHTML=data.buildings.map(b=>{
+ const list=data.rooms.filter(r=>r.building===b.id&&matches([b.name,b.shortCode,r.name,r.no,r.faculty,r.type].join(' ')))
+ if(!words.length?b.id!==selected:!list.length&&!matches(b.name+' '+b.shortCode))return ''
+ return `<h3>${esc(b.name)}</h3><small>${esc(b.openHours)}</small><p>${esc(b.description)}</p>${list.map(r=>`<button class=place onclick="${page==='Find exam room'?`destination='${r.id}';go('Directions')`:`locate('${r.id}')`}">${esc(r.name)}<small>${esc(r.no)} · Floor ${r.floor} · ${esc(r.faculty||r.type)}</small></button>`).join('')}`
+ }).join('')||'No matching campus information.'
+}
+function locate(id){destination=id;const r=room(id);selected=r.building;go('Explore');$('results').insertAdjacentHTML('afterbegin',`<button class=primary onclick="go('Directions')">Directions</button> <p class=tag>${esc(r.name)} · Floor ${r.floor} · ${esc(r.no)}</p>`);window.scrollTo(0,0)}
+function exams(){
+ const fields=input('subject','Subject')+input('date','Exam date & time','datetime-local')+`<label>Roll numbers · comma or newline separated<textarea name=rolls required></textarea><input type=file accept=".csv,.txt"></label><h3>Available rooms</h3>`+data.rooms.filter(r=>['CLASSROOM','LAB'].includes(r.type)&&r.capacity).map(r=>`<label><input type=checkbox name=rooms value="${r.id}"> ${esc(building(r.building).shortCode)} / ${esc(r.no)} · ${r.capacity} seats</label>`).join('')
+ $('body').innerHTML=`<div class=grid><div>${[...data.exams].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<article><span class=tag>${e.published?'PUBLISHED':'DRAFT'}</span><h2>${esc(e.subject)}</h2><p>${esc(e.date.replace('T',' · '))}</p><div class=scroll>${e.seats.map(s=>{const r=room(s.room);return `<div class=card><small>ROLL ${esc(s.roll)}</small><h3>Seat ${s.seat}</h3>${esc(building(r.building).name)}<p>Floor ${r.floor} · Room ${esc(r.no)}</p><button onclick="locate('${r.id}')">View on map ↗</button></div>`}).join('')}</div>${e.published?'':form('swap',`<input type=hidden name=id value="${e.id}">`+input('first','First roll')+input('second','Second roll'),'Swap seats')+`<button class=primary onclick="send('publish',{id:'${e.id}'})">Publish seating</button> <button onclick="removeItem('deleteDraft','${e.id}')">Delete draft</button>`}</article>`).join('')||'<article>No published seats yet.</article>'}</div>${data.admin?form('exam','<h2>New exam</h2>'+fields,'Allocate & review'):''}</div>`
+}
+function manage(){
+ $('body').innerHTML=`<div class=grid><div>${form('building','<h2>Add building</h2>'+input('name','Building name')+input('shortCode','Map label')+input('x','Horizontal position %','number','50')+input('y','Vertical position %','number','50'),'Publish building')}
+ ${form('student','<h2>Student account</h2>'+input('roll','Roll number')+input('password','Password · 10+ characters','password'),'Create student')}</div>
+ ${form('rooms',`<h2>Publish rooms</h2><label>Building<select required name=building>${data.buildings.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></label><p>Enter one room per line or import a CSV without headers. Verify the entries before publishing.</p><label>Number, name, floor, type, capacity, faculty (optional)<textarea required name=csv placeholder="107,Physics lab,1,LAB,30,Dr Roy"></textarea><input type=file accept=".csv"></label><p>Use CLASSROOM or LAB for exam rooms.</p>`,'Publish verified rooms')}</div>`
+}
+</script></html>
+

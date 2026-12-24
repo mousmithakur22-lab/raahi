@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^1.4.4",
+    "three": "^0.160.0"
+  },
+  "private": true,
+  "scripts": {
+    "start": "cd .. && node web/server.cjs",
+    "test": "cd .. && node web/test.cjs",
+    "test:browser": "cd .. && node web/tests/check.cjs && node web/tests/forms.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

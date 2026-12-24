@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and active college workspace selection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email" },
+        "activeCollegeId": { "type": "string", "description": "Currently selected college document ID" },
+        "activeRole": { "type": "string", "enum": ["ADMIN", "FACULTY", "STUDENT", "VISITOR"] },
+        "rollNumber": { "type": "string", "description": "Optional student roll number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "activeRole", "createdAt", "updatedAt"]
+    },
+    "College": {
+      "title": "College",
+      "description": "Isolated college tenant workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Creator UID" },
+        "memberUids": { "type": "array", "description": "Authorized member UIDs" },
+        "name": { "type": "string", "description": "College full name" },
+        "code": { "type": "string", "description": "Short college code" },
+        "city": { "type": "string", "description": "Campus city" },
+        "tagline": { "type": "string", "description": "Campus subtitle" },
+        "demo": { "type": "boolean", "description": "Whether this is the seeded demo college" },
+        "publishedFloorPlans": { "type": "boolean", "description": "Floor plans published toggle" },
+        "osmImported": { "type": "boolean", "description": "Whether OpenStreetMap footprint was imported" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["ownerId", "memberUids", "name", "code", "demo", "publishedFloorPlans", "osmImported", "createdAt", "updatedAt"]
+    },
+    "Building": {
+      "title": "Building",
+      "description": "Campus building or outdoor zone within a college.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "name": { "type": "string" },
+        "shortCode": { "type": "string" },
+        "category": { "type": "string", "enum": ["ACADEMIC", "LAB", "ADMIN", "LIBRARY", "FACILITY", "GATE", "PARKING"] },
+        "description": { "type": "string" },
+        "floors": { "type": "integer" },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "osmLat": { "type": "number" },
+        "osmLon": { "type": "number" },
+        "heightMeters": { "type": "number" },
+        "colorHex": { "type": "string" },
+        "floorPlanPublished": { "type": "boolean" },
+        "floorPlanUri": { "type": "string" },
+        "openHours": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "ownerId", "memberUids", "name", "shortCode", "category", "floors", "mapX", "mapY", "heightMeters", "colorHex", "floorPlanPublished", "createdAt", "updatedAt"]
+    },
+    "Place": {
+      "title": "Place",
+      "description": "Campus room, lab, facility, or navigation node inside a college.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "buildingId": { "type": "string" },
+        "buildingName": { "type": "string" },
+        "name": { "type": "string" },
+        "roomNumber": { "type": "string" },
+        "type": { "type": "string", "enum": ["CLASSROOM", "LAB", "LIBRARY", "WASHROOM", "GATE", "PARKING", "FACULTY_OFFICE", "STAIRS", "ELEVATOR", "CORRIDOR", "CAFETERIA", "EXAM_HALL"] },
+        "floor": { "type": "integer" },
+        "capacity": { "type": "integer" },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "floorPlanX": { "type": "number" },
+        "floorPlanY": { "type": "number" },
+        "openHours": { "type": "string" },
+        "facultyName": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "ownerId", "memberUids", "buildingId", "buildingName", "name", "type", "floor", "capacity", "mapX", "mapY", "floorPlanX", "floorPlanY", "verified", "createdAt", "updatedAt"]
+    },
+    "NavEdge": {
+      "title": "NavEdge",
+      "description": "Bidirectional navigation graph edge between two places.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "fromPlaceId": { "type": "string" },
+        "toPlaceId": { "type": "string" },
+        "distanceMeters": { "type": "number" },
+        "accessible": { "type": "boolean" },
+        "indoor": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "ownerId", "memberUids", "fromPlaceId", "toPlaceId", "distanceMeters", "accessible", "indoor", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Exam schedule metadata for a college.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "subject": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "examDate": { "type": "string" },
+        "session": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED"] },
+        "totalStudents": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "ownerId", "memberUids", "subject", "courseCode", "examDate", "session", "status", "totalStudents", "createdAt", "updatedAt"]
+    },
+    "SeatAllocation": {
+      "title": "SeatAllocation",
+      "description": "Assigned exam seat for a student roll number.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "examId": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "studentName": { "type": "string" },
+        "buildingId": { "type": "string" },
+        "buildingName": { "type": "string" },
+        "floor": { "type": "integer" },
+        "roomId": { "type": "string" },
+        "roomNumber": { "type": "string" },
+        "seatLabel": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "ownerId", "memberUids", "examId", "rollNumber", "buildingId", "buildingName", "floor", "roomId", "roomNumber", "seatLabel", "published", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and active workspace state"
+    },
+    "/colleges/{collegeId}": {
+      "schema": { "$ref": "#/entities/College" },
+      "description": "College workspace with strict tenant isolation"
+    },
+    "/colleges/{collegeId}/buildings/{buildingId}": {
+      "schema": { "$ref": "#/entities/Building" },
+      "description": "Campus buildings scoped to college"
+    },
+    "/colleges/{collegeId}/places/{placeId}": {
+      "schema": { "$ref": "#/entities/Place" },
+      "description": "Campus rooms, labs, facilities, and navigation nodes"
+    },
+    "/colleges/{collegeId}/navEdges/{edgeId}": {
+      "schema": { "$ref": "#/entities/NavEdge" },
+      "description": "Campus routing graph edges"
+    },
+    "/colleges/{collegeId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Exam schedules scoped to college"
+    },
+    "/colleges/{collegeId}/seatAllocations/{allocationId}": {
+      "schema": { "$ref": "#/entities/SeatAllocation" },
+      "description": "Student exam seat allocations scoped to college"
+    }
+  }
+}

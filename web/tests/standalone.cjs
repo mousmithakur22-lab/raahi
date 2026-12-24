@@ -1,0 +1,51 @@
+﻿const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+require('../standalone/pack.cjs')
+;(async()=>{
+ const browser=await chromium.launch({channel:process.env.RAAHI_BROWSER||'msedge',headless:true})
+ try{
+  const p=await browser.newPage({viewport:{width:360,height:800}})
+  p.setDefaultTimeout(10000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.route('**/*',async route=>{
+   const u=new URL(route.request().url())
+   if(u.hostname!=='appassets.androidplatform.net'||u.pathname==='/api'){
+    errors.push(u.pathname);return route.abort()
+   }
+   const name=u.pathname==='/'?'index.html':path.basename(u.pathname)
+   await route.fulfill({path:path.resolve(__dirname,'../../build/standalone/assets',name)})
+  })
+  await p.goto('https://appassets.androidplatform.net/')
+  const click=name=>p.getByRole('button',{name,exact:true}).first().click()
+  const fill=async(form,fields)=>{
+   for(const [key,v] of Object.entries(fields))await p.fill(`[data-action="${form}"] [name="${key}"]`,v)
+  }
+  await click('Admin sign in');await click('Register a college')
+  await fill('register',{name:'Alpine College',password:'LocalOnlyTest9'})
+  await click('Create college')
+  await click('Add first building')
+  await fill('building',{name:'Science Block',shortCode:'SCI'})
+  await click('Publish building')
+  await p.waitForSelector('text=1 buildings')
+  await click('Add room')
+  await fill('singleRoom',{no:'107',name:'Chemistry',capacity:'45'})
+  await click('Publish room')
+  await p.waitForSelector('dialog',{state:'hidden'})
+  await p.reload()
+  await click('Admin sign in')
+  await p.selectOption('#college',{label:'Alpine College'})
+  await fill('login',{password:'LocalOnlyTest9'})
+  await click('Sign in')
+  await p.waitForSelector('text=Chemistry')
+  await click('Sign out')
+  await click('College student');await click('Student demo ↗')
+  await click('Directions')
+  assert.match(await p.innerText('#steps'),/180 m/)
+  await click('Exams')
+  await p.waitForSelector('text=Seat A-12')
+  assert.deepEqual(errors,[])
+  console.log('Offline account creation, room save, relaunch, demo, directions and exams passed')
+ }finally{await browser.close()}
+})()

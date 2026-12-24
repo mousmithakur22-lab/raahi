@@ -1,0 +1,301 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isCollegeOwner(collegeId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/colleges/$(collegeId)) &&
+        get(/databases/$(database)/documents/colleges/$(collegeId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidMemberUids(list) {
+      return list is list &&
+        list.size() >= 1 &&
+        list.size() <= 50 &&
+        list[0] is string &&
+        request.auth.uid in list;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        (!('activeCollegeId' in data) || (data.activeCollegeId is string && data.activeCollegeId.size() <= 128)) &&
+        data.activeRole in ['ADMIN', 'FACULTY', 'STUDENT', 'VISITOR'] &&
+        (!('rollNumber' in data) || (data.rollNumber is string && data.rollNumber.size() <= 40)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCollege(data) {
+      return data.ownerId is string && data.ownerId == request.auth.uid &&
+        isValidMemberUids(data.memberUids) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 32 &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 160)) &&
+        data.demo is bool &&
+        data.publishedFloorPlans is bool &&
+        data.osmImported is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBuilding(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+        data.ownerId is string && data.ownerId == request.auth.uid &&
+        isValidMemberUids(data.memberUids) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.shortCode is string && data.shortCode.size() >= 1 && data.shortCode.size() <= 16 &&
+        data.category in ['ACADEMIC', 'LAB', 'ADMIN', 'LIBRARY', 'FACILITY', 'GATE', 'PARKING'] &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 300)) &&
+        data.floors is int && data.floors >= 1 && data.floors <= 20 &&
+        data.mapX is number && data.mapX >= 0 && data.mapX <= 1000 &&
+        data.mapY is number && data.mapY >= 0 && data.mapY <= 1000 &&
+        (!('osmLat' in data) || data.osmLat is number) &&
+        (!('osmLon' in data) || data.osmLon is number) &&
+        data.heightMeters is number && data.heightMeters >= 4 && data.heightMeters <= 120 &&
+        data.colorHex is string && data.colorHex.size() >= 4 && data.colorHex.size() <= 12 &&
+        data.floorPlanPublished is bool &&
+        (!('floorPlanUri' in data) || (data.floorPlanUri is string && data.floorPlanUri.size() <= 500)) &&
+        (!('openHours' in data) || (data.openHours is string && data.openHours.size() <= 80)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlace(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+        data.ownerId is string && data.ownerId == request.auth.uid &&
+        isValidMemberUids(data.memberUids) &&
+        data.buildingId is string && data.buildingId.size() <= 128 &&
+        data.buildingName is string && data.buildingName.size() <= 100 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        (!('roomNumber' in data) || (data.roomNumber is string && data.roomNumber.size() <= 32)) &&
+        data.type in ['CLASSROOM', 'LAB', 'LIBRARY', 'WASHROOM', 'GATE', 'PARKING', 'FACULTY_OFFICE', 'STAIRS', 'ELEVATOR', 'CORRIDOR', 'CAFETERIA', 'EXAM_HALL'] &&
+        data.floor is int && data.floor >= -2 && data.floor <= 20 &&
+        data.capacity is int && data.capacity >= 0 && data.capacity <= 2000 &&
+        data.mapX is number && data.mapX >= 0 && data.mapX <= 1000 &&
+        data.mapY is number && data.mapY >= 0 && data.mapY <= 1000 &&
+        data.floorPlanX is number && data.floorPlanX >= 0 && data.floorPlanX <= 1 &&
+        data.floorPlanY is number && data.floorPlanY >= 0 && data.floorPlanY <= 1 &&
+        (!('openHours' in data) || (data.openHours is string && data.openHours.size() <= 80)) &&
+        (!('facultyName' in data) || (data.facultyName is string && data.facultyName.size() <= 100)) &&
+        data.verified is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNavEdge(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+        data.ownerId is string && data.ownerId == request.auth.uid &&
+        isValidMemberUids(data.memberUids) &&
+        data.fromPlaceId is string && data.fromPlaceId.size() >= 1 && data.fromPlaceId.size() <= 128 &&
+        data.toPlaceId is string && data.toPlaceId.size() >= 1 && data.toPlaceId.size() <= 128 &&
+        data.distanceMeters is number && data.distanceMeters > 0 && data.distanceMeters <= 5000 &&
+        data.accessible is bool &&
+        data.indoor is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidExam(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+        data.ownerId is string && data.ownerId == request.auth.uid &&
+        isValidMemberUids(data.memberUids) &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 120 &&
+        data.courseCode is string && data.courseCode.size() >= 1 && data.courseCode.size() <= 32 &&
+        data.examDate is string && data.examDate.size() >= 4 && data.examDate.size() <= 40 &&
+        data.session is string && data.session.size() >= 2 && data.session.size() <= 40 &&
+        data.status in ['DRAFT', 'PUBLISHED'] &&
+        data.totalStudents is int && data.totalStudents >= 0 && data.totalStudents <= 5000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSeatAllocation(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+        data.ownerId is string && data.ownerId == request.auth.uid &&
+        isValidMemberUids(data.memberUids) &&
+        data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+        data.rollNumber is string && data.rollNumber.size() >= 1 && data.rollNumber.size() <= 40 &&
+        (!('studentName' in data) || (data.studentName is string && data.studentName.size() <= 100)) &&
+        data.buildingId is string && data.buildingId.size() >= 1 && data.buildingId.size() <= 128 &&
+        data.buildingName is string && data.buildingName.size() >= 1 && data.buildingName.size() <= 100 &&
+        data.floor is int && data.floor >= -2 && data.floor <= 20 &&
+        data.roomId is string && data.roomId.size() >= 1 && data.roomId.size() <= 128 &&
+        data.roomNumber is string && data.roomNumber.size() >= 1 && data.roomNumber.size() <= 32 &&
+        data.seatLabel is string && data.seatLabel.size() >= 1 && data.seatLabel.size() <= 24 &&
+        data.published is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'activeRole', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'activeCollegeId', 'activeRole', 'rollNumber', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming());
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'activeCollegeId', 'activeRole', 'rollNumber', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /colleges/{collegeId} {
+      allow get: if isSignedIn() && isValidId(collegeId) &&
+        (existing().ownerId == request.auth.uid || request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn() &&
+        (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.memberUids);
+      allow create: if isSignedIn() && isValidId(collegeId) &&
+        incoming().keys().hasAll(['ownerId', 'memberUids', 'name', 'code', 'demo', 'publishedFloorPlans', 'osmImported', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerId', 'memberUids', 'name', 'code', 'city', 'tagline', 'demo', 'publishedFloorPlans', 'osmImported', 'createdAt', 'updatedAt']) &&
+        isValidCollege(incoming());
+      allow update: if isSignedIn() && isValidId(collegeId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidCollege(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().demo == existing().demo &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'code', 'city', 'tagline', 'publishedFloorPlans', 'osmImported', 'memberUids', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(collegeId) && existing().ownerId == request.auth.uid;
+
+      match /buildings/{buildingId} {
+        allow get: if isSignedIn() && isValidId(collegeId) && isValidId(buildingId) &&
+          (existing().ownerId == request.auth.uid || request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() &&
+          (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() && isValidId(collegeId) && isValidId(buildingId) &&
+          isValidBuilding(incoming(), collegeId) &&
+          incoming().keys().hasAll(['collegeId', 'ownerId', 'memberUids', 'name', 'shortCode', 'category', 'floors', 'mapX', 'mapY', 'heightMeters', 'colorHex', 'floorPlanPublished', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['collegeId', 'ownerId', 'memberUids', 'name', 'shortCode', 'category', 'description', 'floors', 'mapX', 'mapY', 'osmLat', 'osmLon', 'heightMeters', 'colorHex', 'floorPlanPublished', 'floorPlanUri', 'openHours', 'createdAt', 'updatedAt']) &&
+          isCollegeOwner(collegeId);
+        allow update: if isSignedIn() && isValidId(collegeId) && isValidId(buildingId) &&
+          existing().ownerId == request.auth.uid &&
+          isValidBuilding(incoming(), collegeId) &&
+          incoming().collegeId == existing().collegeId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'shortCode', 'category', 'description', 'floors', 'mapX', 'mapY', 'osmLat', 'osmLon', 'heightMeters', 'colorHex', 'floorPlanPublished', 'floorPlanUri', 'openHours', 'updatedAt']);
+        allow delete: if isSignedIn() && isValidId(collegeId) && isValidId(buildingId) &&
+          existing().ownerId == request.auth.uid;
+      }
+
+      match /places/{placeId} {
+        allow get: if isSignedIn() && isValidId(collegeId) && isValidId(placeId) &&
+          (existing().ownerId == request.auth.uid || request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() &&
+          (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() && isValidId(collegeId) && isValidId(placeId) &&
+          isValidPlace(incoming(), collegeId) &&
+          incoming().keys().hasAll(['collegeId', 'ownerId', 'memberUids', 'buildingId', 'buildingName', 'name', 'type', 'floor', 'capacity', 'mapX', 'mapY', 'floorPlanX', 'floorPlanY', 'verified', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['collegeId', 'ownerId', 'memberUids', 'buildingId', 'buildingName', 'name', 'roomNumber', 'type', 'floor', 'capacity', 'mapX', 'mapY', 'floorPlanX', 'floorPlanY', 'openHours', 'facultyName', 'verified', 'createdAt', 'updatedAt']) &&
+          isCollegeOwner(collegeId);
+        allow update: if isSignedIn() && isValidId(collegeId) && isValidId(placeId) &&
+          existing().ownerId == request.auth.uid &&
+          isValidPlace(incoming(), collegeId) &&
+          incoming().collegeId == existing().collegeId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['buildingId', 'buildingName', 'name', 'roomNumber', 'type', 'floor', 'capacity', 'mapX', 'mapY', 'floorPlanX', 'floorPlanY', 'openHours', 'facultyName', 'verified', 'updatedAt']);
+        allow delete: if isSignedIn() && isValidId(collegeId) && isValidId(placeId) &&
+          existing().ownerId == request.auth.uid;
+      }
+
+      match /navEdges/{edgeId} {
+        allow get: if isSignedIn() && isValidId(collegeId) && isValidId(edgeId) &&
+          (existing().ownerId == request.auth.uid || request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() &&
+          (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() && isValidId(collegeId) && isValidId(edgeId) &&
+          isValidNavEdge(incoming(), collegeId) &&
+          incoming().keys().hasAll(['collegeId', 'ownerId', 'memberUids', 'fromPlaceId', 'toPlaceId', 'distanceMeters', 'accessible', 'indoor', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['collegeId', 'ownerId', 'memberUids', 'fromPlaceId', 'toPlaceId', 'distanceMeters', 'accessible', 'indoor', 'createdAt', 'updatedAt']) &&
+          isCollegeOwner(collegeId);
+        allow update: if isSignedIn() && isValidId(collegeId) && isValidId(edgeId) &&
+          existing().ownerId == request.auth.uid &&
+          isValidNavEdge(incoming(), collegeId) &&
+          incoming().collegeId == existing().collegeId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fromPlaceId', 'toPlaceId', 'distanceMeters', 'accessible', 'indoor', 'updatedAt']);
+        allow delete: if isSignedIn() && isValidId(collegeId) && isValidId(edgeId) &&
+          existing().ownerId == request.auth.uid;
+      }
+
+      match /exams/{examId} {
+        allow get: if isSignedIn() && isValidId(collegeId) && isValidId(examId) &&
+          (existing().ownerId == request.auth.uid || request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() &&
+          (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() && isValidId(collegeId) && isValidId(examId) &&
+          isValidExam(incoming(), collegeId) &&
+          incoming().keys().hasAll(['collegeId', 'ownerId', 'memberUids', 'subject', 'courseCode', 'examDate', 'session', 'status', 'totalStudents', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['collegeId', 'ownerId', 'memberUids', 'subject', 'courseCode', 'examDate', 'session', 'status', 'totalStudents', 'createdAt', 'updatedAt']) &&
+          isCollegeOwner(collegeId);
+        allow update: if isSignedIn() && isValidId(collegeId) && isValidId(examId) &&
+          existing().ownerId == request.auth.uid &&
+          isValidExam(incoming(), collegeId) &&
+          incoming().collegeId == existing().collegeId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'courseCode', 'examDate', 'session', 'status', 'totalStudents', 'updatedAt']);
+        allow delete: if isSignedIn() && isValidId(collegeId) && isValidId(examId) &&
+          existing().ownerId == request.auth.uid;
+      }
+
+      match /seatAllocations/{allocationId} {
+        allow get: if isSignedIn() && isValidId(collegeId) && isValidId(allocationId) &&
+          (existing().ownerId == request.auth.uid || request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() &&
+          (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() && isValidId(collegeId) && isValidId(allocationId) &&
+          isValidSeatAllocation(incoming(), collegeId) &&
+          incoming().keys().hasAll(['collegeId', 'ownerId', 'memberUids', 'examId', 'rollNumber', 'buildingId', 'buildingName', 'floor', 'roomId', 'roomNumber', 'seatLabel', 'published', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['collegeId', 'ownerId', 'memberUids', 'examId', 'rollNumber', 'studentName', 'buildingId', 'buildingName', 'floor', 'roomId', 'roomNumber', 'seatLabel', 'published', 'createdAt', 'updatedAt']) &&
+          isCollegeOwner(collegeId);
+        allow update: if isSignedIn() && isValidId(collegeId) && isValidId(allocationId) &&
+          existing().ownerId == request.auth.uid &&
+          isValidSeatAllocation(incoming(), collegeId) &&
+          incoming().collegeId == existing().collegeId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['rollNumber', 'studentName', 'buildingId', 'buildingName', 'floor', 'roomId', 'roomNumber', 'seatLabel', 'published', 'updatedAt']);
+        allow delete: if isSignedIn() && isValidId(collegeId) && isValidId(allocationId) &&
+          existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
