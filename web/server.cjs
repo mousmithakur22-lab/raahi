@@ -6,7 +6,12 @@ const {DatabaseSync}=require('node:sqlite'),crypto=require('node:crypto')
 const db=new DatabaseSync(process.env.TEST_DB || __dirname+'/campus.sqlite')
 db.exec('CREATE TABLE IF NOT EXISTS campuses(code TEXT PRIMARY KEY, data TEXT)')
 const get=code=>JSON.parse(db.prepare('SELECT data FROM campuses WHERE code=?').get(code)?.data||'null')
-const save=c=>db.prepare('INSERT OR REPLACE INTO campuses VALUES(?,?)').run(c.code,JSON.stringify(c))
+const hosted=process.env.RENDER==='true'
+const save=c=>{
+ const data=JSON.stringify(c)
+ if(hosted)check(Buffer.byteLength(data)<12000000,'Demo campus storage limit reached')
+ db.prepare('INSERT OR REPLACE INTO campuses VALUES(?,?)').run(c.code,data)
+}
 const id=()=>crypto.randomUUID()
 function check(ok,msg){if(!ok)throw Error(msg)}
 function hash(password,salt=id()){return salt+':'+crypto.scryptSync(password,salt,32).toString('hex')}
@@ -18,22 +23,44 @@ const staticFiles=new Map(Object.entries({
 const service=require('./service.js')({src,buildings,campus,get,save,id,hash,
  directory:()=>db.prepare("SELECT code,json_extract(data,'$.name') AS name FROM campuses ORDER BY name COLLATE NOCASE").all(),
  digest:value=>crypto.createHash('sha256').update(value).digest('hex')})
-const port=Number(process.env.RAAHI_PORT||5180)
+const port=Number(hosted?process.env.PORT||10000:process.env.RAAHI_PORT||5180)
+const allowedHosts=hosted?[process.env.RENDER_EXTERNAL_HOSTNAME].filter(Boolean):['localhost:'+port,'127.0.0.1:'+port]
+const requests=new Map()
+if(hosted)setInterval(()=>requests.clear(),60000).unref()
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Frame-Options','DENY')
- if(!['localhost:'+port,'127.0.0.1:'+port].includes(req.headers.host)){res.writeHead(403);return res.end()}
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('Referrer-Policy','no-referrer')
+ res.setHeader('X-Robots-Tag','noindex, nofollow')
+ if(req.url==='/healthz'&&req.method==='GET')return res.end('ok')
+ if(!allowedHosts.includes(req.headers.host)){res.writeHead(403);return res.end()}
  if(req.method==='GET'&&staticFiles.has(req.url)){
   res.setHeader('Content-Type','text/javascript; charset=utf-8')
   return fs.createReadStream(__dirname+'/'+staticFiles.get(req.url)).on('error',()=>{res.statusCode=404;res.end()}).pipe(res)
  }
- if(req.url==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fs.readFileSync(__dirname+'/index.html'))}
+ if(req.url==='/'&&req.method==='GET'){
+  res.setHeader('Content-Type','text/html; charset=utf-8')
+  const html=fs.readFileSync(__dirname+'/index.html','utf8')
+  return res.end(hosted?html.replace('</header>','</header><div style="padding:8px 16px;text-align:center;background:#fff2cc;color:#584214;font-size:14px">Public preview · Use fictional data only. Saved changes may reset.</div>').replace('Shared local demo','Shared online demo'):html)
+ }
  res.setHeader('Content-Type','application/json')
  try{
   check(req.url==='/api'&&req.method==='POST'&&req.headers['content-type']==='application/json','Invalid request')
+  if(hosted){
+   check(!req.headers.origin||req.headers.origin==='https://'+req.headers.host,'Invalid origin')
+   const ip=req.headers['x-forwarded-for']?.split(',').at(-1).trim()||req.socket.remoteAddress
+   const count=(requests.get(ip)||0)+1
+   requests.set(ip,count)
+   if(count>180){res.statusCode=429;return res.end(JSON.stringify({error:'Please retry in a minute.'}))}
+  }
   let body='';req.setEncoding('utf8')
   for await(const chunk of req){body+=chunk;check(body.length<1500000,'File too large')}
-  res.end(JSON.stringify(await service.request(JSON.parse(body),req.headers.cookie?.match(/(?:^|; )raahi=([^;]+)/)?.[1],token=>res.setHeader('Set-Cookie','raahi='+token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800'))))
+  const payload=JSON.parse(body)
+  const setCookie=token=>res.setHeader('Set-Cookie','raahi='+token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(token?28800:0)+(hosted?'; Secure':''))
+  const result=await service.request(payload,req.headers.cookie?.match(/(?:^|; )raahi=([^;]+)/)?.[1],setCookie)
+  if(payload.action==='logout')setCookie('')
+  res.end(JSON.stringify(result))
  }catch(err){res.statusCode=400;res.end(JSON.stringify({error:err.message}))}
 })
-service.initialize().then(()=>server.listen(port,'127.0.0.1',()=>console.log('Raahi listening on '+port)))
+service.initialize().then(()=>server.listen(port,hosted?'0.0.0.0':'127.0.0.1',()=>console.log('Raahi listening on '+port)))
